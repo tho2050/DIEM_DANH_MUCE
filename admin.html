@@ -1777,6 +1777,12 @@
                                     <li>
                                         <hr class="dropdown-divider my-1">
                                     </li>
+                                    <li><a class="dropdown-item py-2 fw-bold text-success" href="#" id="menuExportByMonth"
+                                            onclick="openExportByMonthModal(event)"><i
+                                                class="fa-solid fa-calendar-days me-2 text-success"></i>Xuất Danh Sách Theo Tháng (Sự Kiện & SV)</a></li>
+                                    <li>
+                                        <hr class="dropdown-divider my-1">
+                                    </li>
                                     <li><a class="dropdown-item py-2 text-secondary small" href="#"
                                             onclick="exportAllEventsExcel(event)"><i class="fa-solid fa-database me-2"></i>Xuất Toàn Bộ Lịch Sử (Tất Cả Mọi Sự Kiện)</a></li>
                                     <li>
@@ -2707,6 +2713,115 @@
                         </button>
                     </div>
                     <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL XUẤT SỰ KIỆN & SINH VIÊN THEO THÁNG ===== -->
+    <div class="modal fade" id="exportByMonthModal" tabindex="-1" aria-labelledby="exportByMonthModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content shadow-lg border-0" style="border-radius: 16px;">
+                <div class="modal-header bg-success text-white py-3" style="border-top-left-radius: 16px; border-top-right-radius: 16px;">
+                    <h5 class="modal-title fw-bold d-flex align-items-center" id="exportByMonthModalLabel">
+                        <i class="fa-solid fa-calendar-days me-2 fs-4"></i>Xuất Danh Sách Sự Kiện & Sinh Viên Theo Tháng
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body p-3 p-md-4">
+                    <div class="alert alert-light border border-success-subtle d-flex align-items-center gap-2 mb-3 py-2 px-3 rounded-3">
+                        <i class="fa-solid fa-circle-info text-success fs-5 flex-shrink-0"></i>
+                        <div class="small text-muted">
+                            Hệ thống tự động gom nhóm <strong>tính từ sự kiện đầu tiên</strong> (Tháng 09/2026) đến tháng hiện tại. Bạn có thể xuất báo cáo riêng theo từng tháng hoặc xuất file tổng hợp trọn bộ.
+                        </div>
+                    </div>
+
+                    <!-- Chọn Tháng Cần Xuất -->
+                    <div class="mb-3">
+                        <label for="exportMonthSelect" class="form-label fw-bold text-dark d-flex align-items-center justify-content-between">
+                            <span><i class="fa-solid fa-filter me-1 text-success"></i>Chọn Tháng Cần Xuất Báo Cáo:</span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill fw-semibold" id="monthBadgeInfo">Tự động gom nhóm</span>
+                        </label>
+                        <select class="form-select form-select-lg border-success fw-bold text-success shadow-sm" id="exportMonthSelect" onchange="handleMonthSelectChange()">
+                            <!-- Rendered by JS -->
+                        </select>
+                    </div>
+
+                    <!-- Card Thống kê nhanh của tháng đã chọn -->
+                    <div class="card bg-light border-0 shadow-sm rounded-3 mb-3">
+                        <div class="card-body p-3">
+                            <div class="row g-2 text-center">
+                                <div class="col-4">
+                                    <div class="p-2 bg-white rounded-3 shadow-sm border border-light-subtle">
+                                        <div class="small text-secondary fw-semibold">Sự Kiện Trong Tháng</div>
+                                        <div class="fs-4 fw-bold text-primary" id="monthStatEvents">0</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-2 bg-white rounded-3 shadow-sm border border-light-subtle">
+                                        <div class="small text-secondary fw-semibold">Lượt SV Điểm Danh</div>
+                                        <div class="fs-4 fw-bold text-success" id="monthStatStudents">0</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-2 bg-white rounded-3 shadow-sm border border-light-subtle">
+                                        <div class="small text-secondary fw-semibold">Nghi Vấn Gian Lận</div>
+                                        <div class="fs-4 fw-bold text-danger" id="monthStatFrauds">0</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Danh Sách Sự Kiện Trong Tháng -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold text-dark small">
+                                <i class="fa-solid fa-list-check me-1 text-primary"></i>Danh Sách Sự Kiện Trong Tháng (<span id="monthEventCountLabel">0</span>):
+                            </span>
+                            <span class="badge bg-secondary-subtle text-secondary small" id="monthRangeLabel">--</span>
+                        </div>
+                        <div class="table-responsive border rounded-3 bg-white shadow-sm" style="max-height: 220px; overflow-y: auto;">
+                            <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                                <thead class="table-light sticky-top">
+                                    <tr>
+                                        <th class="text-center" style="width: 40px;">STT</th>
+                                        <th style="min-width: 110px;">Mã Sự Kiện</th>
+                                        <th style="min-width: 170px;">Tên Sự Kiện</th>
+                                        <th style="min-width: 130px;">Thời Gian</th>
+                                        <th class="text-center" style="min-width: 80px;">Số SV</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="monthEventsTableBody">
+                                    <!-- Rendered by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tùy Chọn Xuất File Excel -->
+                    <div class="d-flex flex-column gap-2 mt-4">
+                        <button type="button" class="btn btn-success btn-lg fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2 py-3" id="btnExportSelectedMonth" onclick="exportSelectedMonthExcel()">
+                            <i class="fa-solid fa-file-excel fs-4"></i>
+                            <span id="btnExportSelectedMonthText">Tải File Excel Tháng Này (Sự Kiện + 4 Khoa SV)</span>
+                        </button>
+
+                        <div class="row g-2 mt-1">
+                            <div class="col-12 col-md-6">
+                                <button type="button" class="btn btn-outline-primary fw-bold w-100 py-2 d-flex align-items-center justify-content-center gap-1 shadow-sm" onclick="exportAllMonthsCombinedExcel()">
+                                    <i class="fa-solid fa-book me-1"></i>Xuất 1 File Tổng Hợp (Tất Cả Các Tháng)
+                                </button>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <button type="button" class="btn btn-outline-dark fw-bold w-100 py-2 d-flex align-items-center justify-content-center gap-1 shadow-sm" onclick="exportAllMonthsSeparateFiles()">
+                                    <i class="fa-solid fa-layer-group me-1"></i>Tải Riêng Từng File Cho Mỗi Tháng
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light py-2 px-3" style="border-bottom-left-radius: 16px; border-bottom-right-radius: 16px;">
+                    <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Đóng</button>
                 </div>
             </div>
         </div>
@@ -6924,6 +7039,412 @@
 
             const fileName = `Tong_Hop_Diem_NCTXH_DRL_${new Date().toISOString().slice(0, 10)}.xlsx`;
             XLSX.writeFile(wb, fileName);
+        }
+
+        // ==========================================
+        // XUẤT DANH SÁCH SỰ KIỆN & SINH VIÊN THEO THÁNG
+        // (Tính từ sự kiện đầu tiên đến tháng hiện tại)
+        // ==========================================
+
+        let exportByMonthModalInstance = null;
+
+        // Trích xuất chuỗi tháng "MM/YYYY" từ ngày giờ
+        function parseRecordMonth(dateStr, fallbackStr) {
+            const raw = (dateStr || '') + ' ' + (fallbackStr || '');
+            if (!raw.trim()) return null;
+            // 1. Dạng DD/MM/YYYY hoặc DD-MM-YYYY
+            const mDmy = raw.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+            if (mDmy) {
+                return mDmy[2].padStart(2, '0') + '/' + mDmy[3];
+            }
+            // 2. Dạng ISO YYYY-MM-DD hoặc YYYY/MM/DD
+            const mYmd = raw.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+            if (mYmd) {
+                return mYmd[2].padStart(2, '0') + '/' + mYmd[1];
+            }
+            return null;
+        }
+
+        // So sánh 2 tháng dạng "MM/YYYY" giảm dần (mới nhất -> cũ nhất)
+        function compareMonthKeysDesc(m1, m2) {
+            if (!m1 || !m2) return 0;
+            const [mo1, y1] = m1.split('/').map(Number);
+            const [mo2, y2] = m2.split('/').map(Number);
+            if (y1 !== y2) return y2 - y1;
+            return mo2 - mo1;
+        }
+
+        // Thu thập danh sách tất cả các tháng từ sự kiện đầu tiên đến nay
+        function getAvailableMonthList() {
+            const monthsSet = new Set();
+            const acts = typeof getActivities === 'function' ? getActivities() : [];
+
+            // 1. Lấy từ danh sách hoạt động
+            (acts || []).forEach(a => {
+                const m = parseRecordMonth(a.startTime, (a.createdAt || '') + ' ' + (a.code || ''));
+                if (m) monthsSet.add(m);
+            });
+
+            // 2. Lấy từ danh sách điểm danh
+            (attendanceData || []).forEach(r => {
+                const m = parseRecordMonth(r.timestamp);
+                if (m) monthsSet.add(m);
+            });
+
+            // 3. Nếu không có dữ liệu, thêm tháng hiện tại
+            if (monthsSet.size === 0) {
+                const now = new Date();
+                const curM = String(now.getMonth() + 1).padStart(2, '0') + '/' + now.getFullYear();
+                monthsSet.add(curM);
+            }
+
+            // Sắp xếp các tháng từ mới nhất đến cũ nhất
+            return Array.from(monthsSet).sort(compareMonthKeysDesc);
+        }
+
+        // Lấy dữ liệu sự kiện và sinh viên thuộc một tháng cụ thể
+        function getMonthData(targetMonth) {
+            const acts = typeof getActivities === 'function' ? getActivities() : [];
+            const allStudents = attendanceData || [];
+
+            // Sinh viên điểm danh trong tháng này
+            const monthStudents = allStudents.filter(r => parseRecordMonth(r.timestamp) === targetMonth);
+
+            // Tập hợp mã sự kiện có sinh viên điểm danh trong tháng
+            const activeCodesInMonth = new Set(monthStudents.map(r => String(r.code || '').trim().toUpperCase()));
+
+            // Sự kiện thuộc tháng này (startTime/createdAt hoặc có sinh viên điểm danh trong tháng)
+            const monthEvents = (acts || []).filter(a => {
+                const actMonth = parseRecordMonth(a.startTime, (a.createdAt || '') + ' ' + (a.code || ''));
+                const isCodeActive = activeCodesInMonth.has(String(a.code || '').trim().toUpperCase());
+                return actMonth === targetMonth || isCodeActive;
+            });
+
+            // Đếm gian lận
+            const fraudCount = monthStudents.filter(r => !!(r.fraudFlag || (r.fraudNote && r.fraudNote.length > 0))).length;
+
+            return {
+                targetMonth,
+                monthEvents,
+                monthStudents,
+                eventCount: monthEvents.length,
+                studentCount: monthStudents.length,
+                fraudCount
+            };
+        }
+
+        // Mở Modal Xuất Báo Cáo Theo Tháng
+        async function openExportByMonthModal(e) {
+            if (e) e.preventDefault();
+
+            if (!attendanceData || attendanceData.length === 0) {
+                if (typeof fetchAttendanceDataSilently === 'function') {
+                    await fetchAttendanceDataSilently();
+                }
+            }
+
+            const monthList = getAvailableMonthList();
+            const selectEl = document.getElementById('exportMonthSelect');
+            if (!selectEl) return;
+
+            selectEl.innerHTML = '';
+            monthList.forEach(m => {
+                const mData = getMonthData(m);
+                const opt = document.createElement('option');
+                opt.value = m;
+                opt.textContent = `Tháng ${m} (${mData.eventCount} sự kiện, ${mData.studentCount.toLocaleString('vi-VN')} lượt SV)`;
+                selectEl.appendChild(opt);
+            });
+
+            // Cập nhật thống kê và bảng sự kiện cho tháng đang chọn
+            handleMonthSelectChange();
+
+            // Hiển thị modal
+            const modalEl = document.getElementById('exportByMonthModal');
+            if (modalEl) {
+                if (!exportByMonthModalInstance) {
+                    exportByMonthModalInstance = new bootstrap.Modal(modalEl);
+                }
+                exportByMonthModalInstance.show();
+            }
+        }
+
+        // Khi người dùng đổi tháng trên dropdown
+        function handleMonthSelectChange() {
+            const selectEl = document.getElementById('exportMonthSelect');
+            if (!selectEl) return;
+            const targetMonth = selectEl.value;
+            if (!targetMonth) return;
+
+            const mData = getMonthData(targetMonth);
+
+            // Cập nhật số liệu thống kê
+            const elEvents = document.getElementById('monthStatEvents');
+            const elStudents = document.getElementById('monthStatStudents');
+            const elFrauds = document.getElementById('monthStatFrauds');
+            const elCountLabel = document.getElementById('monthEventCountLabel');
+            const elRangeLabel = document.getElementById('monthRangeLabel');
+            const btnText = document.getElementById('btnExportSelectedMonthText');
+
+            if (elEvents) elEvents.textContent = mData.eventCount;
+            if (elStudents) elStudents.textContent = mData.studentCount.toLocaleString('vi-VN');
+            if (elFrauds) elFrauds.textContent = mData.fraudCount;
+            if (elCountLabel) elCountLabel.textContent = mData.eventCount;
+            if (elRangeLabel) elRangeLabel.textContent = `Tháng ${targetMonth}`;
+            if (btnText) btnText.textContent = `Tải File Excel Tháng ${targetMonth} (Sự Kiện + 4 Khoa SV)`;
+
+            // Render bảng danh sách sự kiện trong tháng
+            const tbody = document.getElementById('monthEventsTableBody');
+            if (!tbody) return;
+
+            if (mData.monthEvents.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-3 text-muted">Không có sự kiện nào trong tháng ${targetMonth}.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = mData.monthEvents.map((a, idx) => {
+                const cleanTitle = typeof decodeTitle === 'function' ? decodeTitle(a.title || a.code || '') : (a.title || a.code || '');
+                const actStudents = mData.monthStudents.filter(r => typeof isSameActivity === 'function' ? isSameActivity(r.code, a.code) : String(r.code || '').trim().toUpperCase() === String(a.code || '').trim().toUpperCase());
+                const count = actStudents.length;
+                const timeStr = a.startTime ? a.startTime.replace(/T/, ' ') : '--';
+
+                return `
+                <tr>
+                    <td class="text-center text-muted fw-bold">${idx + 1}</td>
+                    <td>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace">${a.code || '--'}</span>
+                    </td>
+                    <td class="fw-semibold text-dark">${cleanTitle}</td>
+                    <td class="small text-secondary font-monospace">${timeStr}</td>
+                    <td class="text-center">
+                        <span class="badge ${count > 0 ? 'bg-success text-white' : 'bg-light text-muted border'} rounded-pill px-2 py-1">${count} SV</span>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        // Tạo ma trận bảng tính danh sách sự kiện (SheetJS)
+        function prepareEventsSheetData(eventList, monthStudents) {
+            const data = [
+                ["STT", "Mã Sự Kiện", "Tên Sự Kiện", "Quyền Lợi", "Thời Gian Bắt Đầu", "Thời Gian Kết Thúc", "Địa Điểm", "Bán Kính (m)", "Người Tạo", "Số SV Điểm Danh", "Nghi Vấn Gian Lận"]
+            ];
+            (eventList || []).forEach((a, idx) => {
+                const cleanTitle = typeof decodeTitle === 'function' ? decodeTitle(a.title || a.code || '') : (a.title || a.code || '');
+                const actStudents = (monthStudents || []).filter(r => typeof isSameActivity === 'function' ? isSameActivity(r.code, a.code) : String(r.code || '').trim().toUpperCase() === String(a.code || '').trim().toUpperCase());
+                const studentCount = actStudents.length;
+                const fraudCount = actStudents.filter(r => !!(r.fraudFlag || (r.fraudNote && r.fraudNote.length > 0))).length;
+
+                data.push([
+                    idx + 1,
+                    a.code || '',
+                    cleanTitle,
+                    a.benefit || '',
+                    a.startTime ? a.startTime.replace(/T/, ' ') : '',
+                    a.endTime ? a.endTime.replace(/T/, ' ') : '',
+                    a.location || '',
+                    a.radius ? (a.radius + 'm') : '',
+                    a.createdBy || 'hongnhung',
+                    studentCount,
+                    fraudCount > 0 ? (fraudCount + ' lượt nghi vấn') : '0'
+                ]);
+            });
+            return data;
+        }
+
+        // Định dạng cột cho Sheet Sự Kiện
+        function createFormattedEventsWorksheet(eventList, monthStudents) {
+            const matrix = prepareEventsSheetData(eventList, monthStudents);
+            const ws = XLSX.utils.aoa_to_sheet(matrix);
+            if (matrix && matrix.length > 0) {
+                const minWidths = [8, 18, 32, 22, 20, 20, 24, 14, 16, 18, 18];
+                const colWidths = matrix[0].map((header, colIdx) => {
+                    let maxLen = header ? String(header).length : 10;
+                    for (let rowIdx = 1; rowIdx < matrix.length; rowIdx++) {
+                        const val = matrix[rowIdx][colIdx] !== null && matrix[rowIdx][colIdx] !== undefined ? String(matrix[rowIdx][colIdx]) : '';
+                        if (val.length > maxLen) maxLen = val.length;
+                    }
+                    const minW = minWidths[colIdx] || 15;
+                    return { wch: Math.min(Math.max(maxLen + 4, minW), 60) };
+                });
+                ws['!cols'] = colWidths;
+            }
+            return ws;
+        }
+
+        // 1. XUẤT EXCEL CHO RIÊNG THÁNG ĐƯỢC CHỌN (Gồm Sheet Sự Kiện + Tất Cả SV + 4 Khoa)
+        function exportSelectedMonthExcel() {
+            if (typeof XLSX === 'undefined') {
+                alert("Đang nạp thư viện Excel... Vui lòng thử lại sau vài giây!");
+                return;
+            }
+
+            const selectEl = document.getElementById('exportMonthSelect');
+            const targetMonth = selectEl ? selectEl.value : null;
+            if (!targetMonth) {
+                alert("Vui lòng chọn một tháng để xuất file!");
+                return;
+            }
+
+            const mData = getMonthData(targetMonth);
+            if (mData.monthEvents.length === 0 && mData.monthStudents.length === 0) {
+                alert(`Không có dữ liệu sự kiện hoặc điểm danh nào trong tháng ${targetMonth}!`);
+                return;
+            }
+
+            const wb = XLSX.utils.book_new();
+
+            // Sheet 1: Danh Sách Sự Kiện trong tháng
+            const wsEvents = createFormattedEventsWorksheet(mData.monthEvents, mData.monthStudents);
+            XLSX.utils.book_append_sheet(wb, wsEvents, "Danh Sách Sự Kiện");
+
+            // Sheet 2: Tất Cả Sinh Viên trong tháng
+            const wsAllStudents = createFormattedWorksheet(mData.monthStudents);
+            XLSX.utils.book_append_sheet(wb, wsAllStudents, "Tất Cả Sinh Viên");
+
+            // Sheet 3: Khoa KT - Công Nghệ
+            const listKT = mData.monthStudents.filter(i => {
+                const f = String(i.faculty || '').toLowerCase();
+                return f.includes("kỹ thuật") || f.includes("công nghệ");
+            });
+            const wsKT = createFormattedWorksheet(listKT);
+            XLSX.utils.book_append_sheet(wb, wsKT, "Khoa KT - Công Nghệ");
+
+            // Sheet 4: Khoa Kinh Tế
+            const listEcon = mData.monthStudents.filter(i => String(i.faculty || '').toLowerCase().includes("kinh tế"));
+            const wsEcon = createFormattedWorksheet(listEcon);
+            XLSX.utils.book_append_sheet(wb, wsEcon, "Khoa Kinh Tế");
+
+            // Sheet 5: Khoa Xây Dựng
+            const listBuild = mData.monthStudents.filter(i => String(i.faculty || '').toLowerCase().includes("xây dựng"));
+            const wsBuild = createFormattedWorksheet(listBuild);
+            XLSX.utils.book_append_sheet(wb, wsBuild, "Khoa Xây Dựng");
+
+            // Sheet 6: Khoa Kiến Trúc
+            const listArch = mData.monthStudents.filter(i => String(i.faculty || '').toLowerCase().includes("kiến trúc"));
+            const wsArch = createFormattedWorksheet(listArch);
+            XLSX.utils.book_append_sheet(wb, wsArch, "Khoa Kiến Trúc");
+
+            const cleanMonthName = targetMonth.replace(/[\/\\:*?"<>|]/g, '_');
+            const fileName = `Bao_Cao_Su_Kien_Va_Sinh_Vien_Thang_${cleanMonthName}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+        }
+
+        // 2. XUẤT 1 FILE TỔNG HỢP DUY NHẤT CHO TẤT CẢ CÁC THÁNG
+        // (Gồm 1 Sheet Sự Kiện Toàn Bộ + Từng Sheet SV theo từng tháng)
+        function exportAllMonthsCombinedExcel() {
+            if (typeof XLSX === 'undefined') {
+                alert("Đang nạp thư viện Excel... Vui lòng thử lại sau vài giây!");
+                return;
+            }
+
+            const monthList = getAvailableMonthList();
+            if (monthList.length === 0) {
+                alert("Chưa có dữ liệu nào để xuất!");
+                return;
+            }
+
+            const acts = typeof getActivities === 'function' ? getActivities() : [];
+            const allStudents = attendanceData || [];
+
+            const wb = XLSX.utils.book_new();
+
+            // Sheet 1: Tổng Hợp Toàn Bộ Sự Kiện (thêm cột Tháng)
+            const eventsData = [
+                ["STT", "Tháng Diễn Ra", "Mã Sự Kiện", "Tên Sự Kiện", "Quyền Lợi", "Thời Gian Bắt Đầu", "Thời Gian Kết Thúc", "Địa Điểm", "Bán Kính (m)", "Người Tạo", "Tổng Số SV Điểm Danh", "Nghi Vấn"]
+            ];
+            (acts || []).forEach((a, idx) => {
+                const cleanTitle = typeof decodeTitle === 'function' ? decodeTitle(a.title || a.code || '') : (a.title || a.code || '');
+                const m = parseRecordMonth(a.startTime, (a.createdAt || '') + ' ' + (a.code || '')) || 'Khác';
+                const actStudents = allStudents.filter(r => typeof isSameActivity === 'function' ? isSameActivity(r.code, a.code) : String(r.code || '').trim().toUpperCase() === String(a.code || '').trim().toUpperCase());
+                const studentCount = actStudents.length;
+                const fraudCount = actStudents.filter(r => !!(r.fraudFlag || (r.fraudNote && r.fraudNote.length > 0))).length;
+
+                eventsData.push([
+                    idx + 1,
+                    m,
+                    a.code || '',
+                    cleanTitle,
+                    a.benefit || '',
+                    a.startTime ? a.startTime.replace(/T/, ' ') : '',
+                    a.endTime ? a.endTime.replace(/T/, ' ') : '',
+                    a.location || '',
+                    a.radius ? (a.radius + 'm') : '',
+                    a.createdBy || 'hongnhung',
+                    studentCount,
+                    fraudCount > 0 ? (fraudCount + ' nghi vấn') : '0'
+                ]);
+            });
+
+            const wsMasterEvents = XLSX.utils.aoa_to_sheet(eventsData);
+            const minWidths = [8, 16, 18, 32, 22, 20, 20, 24, 14, 16, 22, 18];
+            wsMasterEvents['!cols'] = eventsData[0].map((h, i) => ({ wch: minWidths[i] || 18 }));
+            XLSX.utils.book_append_sheet(wb, wsMasterEvents, "Tổng Hợp Mọi Sự Kiện");
+
+            // Từng Sheet Sinh Viên cho từng tháng (Tháng 11/2026, 10/2026, 09/2026...)
+            monthList.forEach(m => {
+                const mData = getMonthData(m);
+                const wsMonthStudents = createFormattedWorksheet(mData.monthStudents);
+                const sheetName = `SV Tháng ${m.replace('/', '-')}`;
+                XLSX.utils.book_append_sheet(wb, wsMonthStudents, sheetName);
+            });
+
+            const earliestMonth = monthList[monthList.length - 1].replace('/', '_');
+            const latestMonth = monthList[0].replace('/', '_');
+            const fileName = `Bao_Cao_Tong_Hop_Cac_Thang_Tu_${earliestMonth}_Den_${latestMonth}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+        }
+
+        // 3. TẢI RIÊNG TỪNG FILE EXCEL CHO MỖI THÁNG (Batch download)
+        function exportAllMonthsSeparateFiles() {
+            if (typeof XLSX === 'undefined') {
+                alert("Đang nạp thư viện Excel... Vui lòng thử lại sau vài giây!");
+                return;
+            }
+
+            const monthList = getAvailableMonthList();
+            if (monthList.length === 0) {
+                alert("Chưa có dữ liệu nào để xuất!");
+                return;
+            }
+
+            const confirmExport = confirm(`Hệ thống sẽ tải xuống ${monthList.length} file Excel riêng biệt tương ứng với các tháng (${monthList.join(', ')}).\n\nBạn có muốn tiếp tục tải về không?`);
+            if (!confirmExport) return;
+
+            monthList.forEach((m, idx) => {
+                setTimeout(() => {
+                    const mData = getMonthData(m);
+                    const wb = XLSX.utils.book_new();
+
+                    const wsEvents = createFormattedEventsWorksheet(mData.monthEvents, mData.monthStudents);
+                    XLSX.utils.book_append_sheet(wb, wsEvents, "Danh Sách Sự Kiện");
+
+                    const wsAll = createFormattedWorksheet(mData.monthStudents);
+                    XLSX.utils.book_append_sheet(wb, wsAll, "Tất Cả Sinh Viên");
+
+                    const listKT = mData.monthStudents.filter(i => {
+                        const f = String(i.faculty || '').toLowerCase();
+                        return f.includes("kỹ thuật") || f.includes("công nghệ");
+                    });
+                    const wsKT = createFormattedWorksheet(listKT);
+                    XLSX.utils.book_append_sheet(wb, wsKT, "Khoa KT - Công Nghệ");
+
+                    const listEcon = mData.monthStudents.filter(i => String(i.faculty || '').toLowerCase().includes("kinh tế"));
+                    const wsEcon = createFormattedWorksheet(listEcon);
+                    XLSX.utils.book_append_sheet(wb, wsEcon, "Khoa Kinh Tế");
+
+                    const listBuild = mData.monthStudents.filter(i => String(i.faculty || '').toLowerCase().includes("xây dựng"));
+                    const wsBuild = createFormattedWorksheet(listBuild);
+                    XLSX.utils.book_append_sheet(wb, wsBuild, "Khoa Xây Dựng");
+
+                    const listArch = mData.monthStudents.filter(i => String(i.faculty || '').toLowerCase().includes("kiến trúc"));
+                    const wsArch = createFormattedWorksheet(listArch);
+                    XLSX.utils.book_append_sheet(wb, wsArch, "Khoa Kiến Trúc");
+
+                    const cleanMonth = m.replace(/[\/\\:*?"<>|]/g, '_');
+                    XLSX.writeFile(wb, `Bao_Cao_Su_Kien_Va_Sinh_Vien_Thang_${cleanMonth}.xlsx`);
+                }, idx * 600);
+            });
         }
 
         function printQr(code, title, radius) {
