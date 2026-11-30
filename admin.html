@@ -2720,7 +2720,7 @@
 
     <!-- ===== MODAL XUẤT SỰ KIỆN & SINH VIÊN THEO THÁNG ===== -->
     <div class="modal fade" id="exportByMonthModal" tabindex="-1" aria-labelledby="exportByMonthModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content shadow-lg border-0" style="border-radius: 16px;">
                 <div class="modal-header bg-success text-white py-3" style="border-top-left-radius: 16px; border-top-right-radius: 16px;">
                     <h5 class="modal-title fw-bold d-flex align-items-center" id="exportByMonthModalLabel">
@@ -2730,9 +2730,9 @@
                 </div>
                 <div class="modal-body p-3 p-md-4">
                     <div class="alert alert-light border border-success-subtle d-flex align-items-center gap-2 mb-3 py-2 px-3 rounded-3">
-                        <i class="fa-solid fa-circle-info text-success fs-5 flex-shrink-0"></i>
+                        <i class="fa-solid fa-circle-check text-success fs-5 flex-shrink-0"></i>
                         <div class="small text-muted">
-                            Hệ thống tự động gom nhóm <strong>tính từ sự kiện đầu tiên</strong> (Tháng 09/2026) đến tháng hiện tại. Bạn có thể xuất báo cáo riêng theo từng tháng hoặc xuất file tổng hợp trọn bộ.
+                            Hệ thống đã <strong>tách riêng Ngày CTXH và Điểm Rèn Luyện</strong> thành các cột độc lập (giúp tính điểm và tính tổng cực kỳ dễ dàng). Mỗi tháng mã sự kiện đều <strong>tự động quay lại từ 1, 2, 3, 4, 5...</strong> và sắp xếp riêng biệt cho từng loại quyền lợi.
                         </div>
                     </div>
 
@@ -2740,54 +2740,75 @@
                     <div class="mb-3">
                         <label for="exportMonthSelect" class="form-label fw-bold text-dark d-flex align-items-center justify-content-between">
                             <span><i class="fa-solid fa-filter me-1 text-success"></i>Chọn Tháng Cần Xuất Báo Cáo:</span>
-                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill fw-semibold" id="monthBadgeInfo">Tự động gom nhóm</span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill fw-semibold" id="monthBadgeInfo">Tự động gom nhóm & đánh số lại từ 1</span>
                         </label>
                         <select class="form-select form-select-lg border-success fw-bold text-success shadow-sm" id="exportMonthSelect" onchange="handleMonthSelectChange()">
                             <!-- Rendered by JS -->
                         </select>
                     </div>
 
-                    <!-- Card Thống kê nhanh của tháng đã chọn -->
+                    <!-- Card Thống kê nhanh của tháng đã chọn (4 Card cân đối) -->
                     <div class="card bg-light border-0 shadow-sm rounded-3 mb-3">
                         <div class="card-body p-3">
                             <div class="row g-2 text-center">
-                                <div class="col-4">
-                                    <div class="p-2 bg-white rounded-3 shadow-sm border border-light-subtle">
+                                <div class="col-6 col-md-3">
+                                    <div class="p-2 bg-white rounded-3 shadow-sm border border-light-subtle h-100 d-flex flex-column justify-content-center">
                                         <div class="small text-secondary fw-semibold">Sự Kiện Trong Tháng</div>
                                         <div class="fs-4 fw-bold text-primary" id="monthStatEvents">0</div>
+                                        <div class="small text-muted" id="monthStatEventsBreakdown">0 CTXH • 0 ĐRL</div>
                                     </div>
                                 </div>
-                                <div class="col-4">
-                                    <div class="p-2 bg-white rounded-3 shadow-sm border border-light-subtle">
+                                <div class="col-6 col-md-3">
+                                    <div class="p-2 bg-white rounded-3 shadow-sm border border-light-subtle h-100 d-flex flex-column justify-content-center">
                                         <div class="small text-secondary fw-semibold">Lượt SV Điểm Danh</div>
                                         <div class="fs-4 fw-bold text-success" id="monthStatStudents">0</div>
+                                        <div class="small text-muted" id="monthStatFraudsLabel">0 nghi vấn</div>
                                     </div>
                                 </div>
-                                <div class="col-4">
-                                    <div class="p-2 bg-white rounded-3 shadow-sm border border-light-subtle">
-                                        <div class="small text-secondary fw-semibold">Nghi Vấn Gian Lận</div>
-                                        <div class="fs-4 fw-bold text-danger" id="monthStatFrauds">0</div>
+                                <div class="col-6 col-md-3">
+                                    <div class="p-2 bg-white rounded-3 shadow-sm border border-danger-subtle h-100 d-flex flex-column justify-content-center" style="background-color: #fff9f9 !important;">
+                                        <div class="small text-danger fw-bold">Tổng Ngày CTXH Tháng</div>
+                                        <div class="fs-4 fw-bold text-danger" id="monthStatTotalCtxh">+0 ngày</div>
+                                        <div class="small text-muted" id="monthStatCtxhEventsCount">0 sự kiện CTXH</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="p-2 bg-white rounded-3 shadow-sm border border-success-subtle h-100 d-flex flex-column justify-content-center" style="background-color: #f7fff9 !important;">
+                                        <div class="small text-success fw-bold">Tổng Điểm Rèn Luyện Tháng</div>
+                                        <div class="fs-4 fw-bold text-success" id="monthStatTotalDrl">+0 đ</div>
+                                        <div class="small text-muted" id="monthStatDrlEventsCount">0 sự kiện ĐRL</div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Danh Sách Sự Kiện Trong Tháng -->
+                    <!-- Danh Sách Sự Kiện Trong Tháng & Bộ Lọc Tab Quyền Lợi -->
                     <div class="mb-3">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="fw-bold text-dark small">
-                                <i class="fa-solid fa-list-check me-1 text-primary"></i>Danh Sách Sự Kiện Trong Tháng (<span id="monthEventCountLabel">0</span>):
-                            </span>
-                            <span class="badge bg-secondary-subtle text-secondary small" id="monthRangeLabel">--</span>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <div class="btn-group btn-group-sm shadow-sm" role="group" id="monthBenefitTabGroup">
+                                <button type="button" class="btn btn-success fw-bold active" id="tabFilterAll" onclick="filterMonthEventsByCategory('ALL')">
+                                    <i class="fa-solid fa-list-ul me-1"></i>Tất Cả (<span id="tabCountAll">0</span>)
+                                </button>
+                                <button type="button" class="btn btn-outline-danger fw-bold" id="tabFilterCtxh" onclick="filterMonthEventsByCategory('CTXH')">
+                                    <i class="fa-solid fa-flag me-1"></i>Sự Kiện Ngày CTXH (<span id="tabCountCtxh">0</span>)
+                                </button>
+                                <button type="button" class="btn btn-outline-primary fw-bold" id="tabFilterDrl" onclick="filterMonthEventsByCategory('DRL')">
+                                    <i class="fa-solid fa-award me-1"></i>Sự Kiện Điểm Rèn Luyện (<span id="tabCountDrl">0</span>)
+                                </button>
+                            </div>
+                            <span class="badge bg-secondary-subtle text-secondary fw-semibold small" id="monthRangeLabel">--</span>
                         </div>
-                        <div class="table-responsive border rounded-3 bg-white shadow-sm" style="max-height: 220px; overflow-y: auto;">
+                        <div class="table-responsive border rounded-3 bg-white shadow-sm" style="max-height: 280px; overflow-y: auto;">
                             <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.85rem;">
                                 <thead class="table-light sticky-top">
-                                    <tr>
-                                        <th class="text-center" style="width: 40px;">STT</th>
-                                        <th style="min-width: 110px;">Mã Sự Kiện</th>
-                                        <th style="min-width: 170px;">Tên Sự Kiện</th>
+                                    <tr class="text-nowrap">
+                                        <th class="text-center" style="width: 45px;">STT</th>
+                                        <th style="min-width: 105px;">Mã STT Tháng</th>
+                                        <th style="min-width: 125px;">Mã Sự Kiện Gốc</th>
+                                        <th style="min-width: 200px;">Tên Sự Kiện</th>
+                                        <th class="text-center" style="min-width: 100px;">Ngày CTXH</th>
+                                        <th class="text-center" style="min-width: 100px;">Điểm Rèn Luyện</th>
                                         <th style="min-width: 130px;">Thời Gian</th>
                                         <th class="text-center" style="min-width: 80px;">Số SV</th>
                                     </tr>
@@ -2799,21 +2820,37 @@
                         </div>
                     </div>
 
-                    <!-- Tùy Chọn Xuất File Excel -->
+                    <!-- Tùy Chọn Xuất File Excel Đầy Đủ & Tách Riêng -->
                     <div class="d-flex flex-column gap-2 mt-4">
+                        <!-- Nút xuất file đầy đủ tất cả -->
                         <button type="button" class="btn btn-success btn-lg fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2 py-3" id="btnExportSelectedMonth" onclick="exportSelectedMonthExcel()">
                             <i class="fa-solid fa-file-excel fs-4"></i>
-                            <span id="btnExportSelectedMonthText">Tải File Excel Tháng Này (Sự Kiện + 4 Khoa SV)</span>
+                            <span id="btnExportSelectedMonthText">Tải File Excel Tháng Này (Tất Cả Sự Kiện & SV)</span>
                         </button>
 
+                        <!-- Hàng nút xuất chuyên biệt riêng cho Ngày CTXH và Điểm Rèn Luyện -->
                         <div class="row g-2 mt-1">
                             <div class="col-12 col-md-6">
-                                <button type="button" class="btn btn-outline-primary fw-bold w-100 py-2 d-flex align-items-center justify-content-center gap-1 shadow-sm" onclick="exportAllMonthsCombinedExcel()">
+                                <button type="button" class="btn btn-outline-danger fw-bold w-100 py-2 d-flex align-items-center justify-content-center gap-1 shadow-sm" onclick="exportOnlyCtxhExcel()" title="Chỉ xuất danh sách sự kiện và sinh viên được cộng Ngày Công Tác Xã Hội">
+                                    <i class="fa-solid fa-flag me-1 text-danger"></i>Chỉ Xuất File Sự Kiện & SV Ngày CTXH
+                                </button>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <button type="button" class="btn btn-outline-primary fw-bold w-100 py-2 d-flex align-items-center justify-content-center gap-1 shadow-sm" onclick="exportOnlyDrlExcel()" title="Chỉ xuất danh sách sự kiện và sinh viên được cộng Điểm Rèn Luyện">
+                                    <i class="fa-solid fa-award me-1 text-primary"></i>Chỉ Xuất File Sự Kiện & SV Điểm Rèn Luyện
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Hàng nút xuất toàn bộ lịch sử các tháng -->
+                        <div class="row g-2 mt-1">
+                            <div class="col-12 col-md-6">
+                                <button type="button" class="btn btn-outline-secondary fw-semibold w-100 py-2 d-flex align-items-center justify-content-center gap-1 shadow-sm" onclick="exportAllMonthsCombinedExcel()">
                                     <i class="fa-solid fa-book me-1"></i>Xuất 1 File Tổng Hợp (Tất Cả Các Tháng)
                                 </button>
                             </div>
                             <div class="col-12 col-md-6">
-                                <button type="button" class="btn btn-outline-dark fw-bold w-100 py-2 d-flex align-items-center justify-content-center gap-1 shadow-sm" onclick="exportAllMonthsSeparateFiles()">
+                                <button type="button" class="btn btn-outline-dark fw-semibold w-100 py-2 d-flex align-items-center justify-content-center gap-1 shadow-sm" onclick="exportAllMonthsSeparateFiles()">
                                     <i class="fa-solid fa-layer-group me-1"></i>Tải Riêng Từng File Cho Mỗi Tháng
                                 </button>
                             </div>
@@ -7047,6 +7084,8 @@
         // ==========================================
 
         let exportByMonthModalInstance = null;
+        let currentMonthProcessedData = null;
+        let currentMonthTabFilter = 'ALL';
 
         // Trích xuất chuỗi tháng "MM/YYYY" từ ngày giờ
         function parseRecordMonth(dateStr, fallbackStr) {
@@ -7098,38 +7137,130 @@
                 monthsSet.add(curM);
             }
 
-            // Sắp xếp các tháng từ mới nhất đến cũ nhất
             return Array.from(monthsSet).sort(compareMonthKeysDesc);
         }
 
-        // Lấy dữ liệu sự kiện và sinh viên thuộc một tháng cụ thể
+        // Xử lý, phân loại sự kiện và đánh số thứ tự trong tháng (quay lại từ 1 mỗi tháng)
         function getMonthData(targetMonth) {
             const acts = typeof getActivities === 'function' ? getActivities() : [];
             const allStudents = attendanceData || [];
 
-            // Sinh viên điểm danh trong tháng này
+            // 1. Lọc sinh viên điểm danh trong tháng này
             const monthStudents = allStudents.filter(r => parseRecordMonth(r.timestamp) === targetMonth);
 
-            // Tập hợp mã sự kiện có sinh viên điểm danh trong tháng
+            // 2. Tập hợp mã sự kiện có sinh viên điểm danh trong tháng
             const activeCodesInMonth = new Set(monthStudents.map(r => String(r.code || '').trim().toUpperCase()));
 
-            // Sự kiện thuộc tháng này (startTime/createdAt hoặc có sinh viên điểm danh trong tháng)
-            const monthEvents = (acts || []).filter(a => {
+            // 3. Lọc sự kiện thuộc tháng này (qua startTime, createdAt hoặc qua lượt điểm danh trong tháng)
+            const monthActs = (acts || []).filter(a => {
                 const actMonth = parseRecordMonth(a.startTime, (a.createdAt || '') + ' ' + (a.code || ''));
                 const isCodeActive = activeCodesInMonth.has(String(a.code || '').trim().toUpperCase());
                 return actMonth === targetMonth || isCodeActive;
             });
 
-            // Đếm gian lận
+            // 4. Phân loại sự kiện Ngày CTXH và Điểm Rèn Luyện, tính số SV & nghi vấn
+            const ctxhList = [];
+            const drlList = [];
+            const otherList = [];
+            let totalMonthNctxh = 0;
+            let totalMonthDrl = 0;
+
+            monthActs.forEach(a => {
+                const bp = typeof parseBenefitPoints === 'function' ? parseBenefitPoints(a.benefit) : { nctxh: 0, drl: 0 };
+                const actStudents = monthStudents.filter(r => typeof isSameActivity === 'function' ? isSameActivity(r.code, a.code) : String(r.code || '').trim().toUpperCase() === String(a.code || '').trim().toUpperCase());
+                const studentCount = actStudents.length;
+                const fraudCount = actStudents.filter(r => !!(r.fraudFlag || (r.fraudNote && r.fraudNote.length > 0))).length;
+
+                const item = {
+                    ...a,
+                    nctxh: bp.nctxh,
+                    drl: bp.drl,
+                    studentCount,
+                    fraudCount
+                };
+
+                if (bp.nctxh > 0 && bp.drl === 0) {
+                    item.category = 'CTXH';
+                    item.categoryName = 'Ngày CTXH';
+                    ctxhList.push(item);
+                } else if (bp.drl > 0 && bp.nctxh === 0) {
+                    item.category = 'DRL';
+                    item.categoryName = 'Điểm Rèn Luyện';
+                    drlList.push(item);
+                } else if (bp.nctxh > 0 && bp.drl > 0) {
+                    item.category = 'BOTH';
+                    item.categoryName = 'Cả Hai (CTXH & ĐRL)';
+                    ctxhList.push(item);
+                    drlList.push(item);
+                } else {
+                    item.category = 'OTHER';
+                    item.categoryName = 'Khác / Chưa thiết lập';
+                    otherList.push(item);
+                }
+            });
+
+            // 5. Đánh số mã thứ tự trong tháng: QUAY LẠI TỪ 1 CHO TỪNG THÁNG!
+            ctxhList.forEach((item, idx) => {
+                item.groupIndex = idx + 1;
+                item.groupCode = `CTXH-${String(idx + 1).padStart(2, '0')}`;
+            });
+
+            drlList.forEach((item, idx) => {
+                item.groupIndex = idx + 1;
+                item.groupCode = `ĐRL-${String(idx + 1).padStart(2, '0')}`;
+            });
+
+            otherList.forEach((item, idx) => {
+                item.groupIndex = idx + 1;
+                item.groupCode = `SK-${String(idx + 1).padStart(2, '0')}`;
+            });
+
+            // 6. Danh sách sự kiện tổng hợp đã sắp xếp: CTXH trước -> ĐRL tiếp theo -> Khác cuối cùng
+            const sortedAll = [];
+            let overallIndex = 1;
+
+            ctxhList.forEach(item => {
+                if (!sortedAll.some(x => x.code === item.code)) {
+                    sortedAll.push({ ...item, monthOrder: overallIndex++ });
+                    totalMonthNctxh += item.nctxh;
+                }
+            });
+
+            drlList.forEach(item => {
+                if (!sortedAll.some(x => x.code === item.code)) {
+                    sortedAll.push({ ...item, monthOrder: overallIndex++ });
+                    totalMonthDrl += item.drl;
+                }
+            });
+
+            otherList.forEach(item => {
+                if (!sortedAll.some(x => x.code === item.code)) {
+                    sortedAll.push({ ...item, monthOrder: overallIndex++ });
+                }
+            });
+
+            // 7. Tạo bản đồ mã sự kiện để ánh xạ nhanh cho từng sinh viên
+            const actInfoMap = {};
+            sortedAll.forEach(a => {
+                actInfoMap[String(a.code).trim().toUpperCase()] = a;
+            });
+
+            // Đếm tổng số sinh viên gian lận trong tháng
             const fraudCount = monthStudents.filter(r => !!(r.fraudFlag || (r.fraudNote && r.fraudNote.length > 0))).length;
 
             return {
                 targetMonth,
-                monthEvents,
+                monthEvents: sortedAll,
                 monthStudents,
-                eventCount: monthEvents.length,
+                ctxhList,
+                drlList,
+                otherList,
+                actInfoMap,
+                eventCount: sortedAll.length,
                 studentCount: monthStudents.length,
-                fraudCount
+                fraudCount,
+                totalMonthNctxh: Math.round(totalMonthNctxh * 10) / 10,
+                totalMonthDrl: Math.round(totalMonthDrl * 10) / 10
             };
         }
 
@@ -7152,14 +7283,13 @@
                 const mData = getMonthData(m);
                 const opt = document.createElement('option');
                 opt.value = m;
-                opt.textContent = `Tháng ${m} (${mData.eventCount} sự kiện, ${mData.studentCount.toLocaleString('vi-VN')} lượt SV)`;
+                opt.textContent = `Tháng ${m} (${mData.eventCount} sự kiện • ${mData.ctxhList.length} CTXH, ${mData.drlList.length} ĐRL • ${mData.studentCount.toLocaleString('vi-VN')} lượt SV)`;
                 selectEl.appendChild(opt);
             });
 
-            // Cập nhật thống kê và bảng sự kiện cho tháng đang chọn
+            currentMonthTabFilter = 'ALL';
             handleMonthSelectChange();
 
-            // Hiển thị modal
             const modalEl = document.getElementById('exportByMonthModal');
             if (modalEl) {
                 if (!exportByMonthModalInstance) {
@@ -7176,103 +7306,319 @@
             const targetMonth = selectEl.value;
             if (!targetMonth) return;
 
-            const mData = getMonthData(targetMonth);
+            currentMonthProcessedData = getMonthData(targetMonth);
+            const mData = currentMonthProcessedData;
 
-            // Cập nhật số liệu thống kê
+            // Cập nhật các thẻ thống kê
             const elEvents = document.getElementById('monthStatEvents');
+            const elEventsBreakdown = document.getElementById('monthStatEventsBreakdown');
             const elStudents = document.getElementById('monthStatStudents');
-            const elFrauds = document.getElementById('monthStatFrauds');
-            const elCountLabel = document.getElementById('monthEventCountLabel');
+            const elFraudsLabel = document.getElementById('monthStatFraudsLabel');
+            const elTotalCtxh = document.getElementById('monthStatTotalCtxh');
+            const elCtxhEventsCount = document.getElementById('monthStatCtxhEventsCount');
+            const elTotalDrl = document.getElementById('monthStatTotalDrl');
+            const elDrlEventsCount = document.getElementById('monthStatDrlEventsCount');
             const elRangeLabel = document.getElementById('monthRangeLabel');
             const btnText = document.getElementById('btnExportSelectedMonthText');
 
-            if (elEvents) elEvents.textContent = mData.eventCount;
+            if (elEvents) elEvents.textContent = `${mData.eventCount} Sự Kiện`;
+            if (elEventsBreakdown) elEventsBreakdown.textContent = `${mData.ctxhList.length} CTXH • ${mData.drlList.length} ĐRL${mData.otherList.length > 0 ? ' • ' + mData.otherList.length + ' khác' : ''}`;
             if (elStudents) elStudents.textContent = mData.studentCount.toLocaleString('vi-VN');
-            if (elFrauds) elFrauds.textContent = mData.fraudCount;
-            if (elCountLabel) elCountLabel.textContent = mData.eventCount;
+            if (elFraudsLabel) elFraudsLabel.textContent = `${mData.fraudCount} lượt nghi vấn`;
+            if (elTotalCtxh) elTotalCtxh.textContent = `+${mData.totalMonthNctxh} ngày`;
+            if (elCtxhEventsCount) elCtxhEventsCount.textContent = `${mData.ctxhList.length} sự kiện Ngày CTXH`;
+            if (elTotalDrl) elTotalDrl.textContent = `+${mData.totalMonthDrl} đ`;
+            if (elDrlEventsCount) elDrlEventsCount.textContent = `${mData.drlList.length} sự kiện Điểm Rèn Luyện`;
             if (elRangeLabel) elRangeLabel.textContent = `Tháng ${targetMonth}`;
-            if (btnText) btnText.textContent = `Tải File Excel Tháng ${targetMonth} (Sự Kiện + 4 Khoa SV)`;
+            if (btnText) btnText.textContent = `Tải File Excel Tháng ${targetMonth} (Tất Cả Sự Kiện & SV)`;
 
-            // Render bảng danh sách sự kiện trong tháng
+            // Cập nhật số lượng trên các tab
+            const tabCountAll = document.getElementById('tabCountAll');
+            const tabCountCtxh = document.getElementById('tabCountCtxh');
+            const tabCountDrl = document.getElementById('tabCountDrl');
+            if (tabCountAll) tabCountAll.textContent = mData.eventCount;
+            if (tabCountCtxh) tabCountCtxh.textContent = mData.ctxhList.length;
+            if (tabCountDrl) tabCountDrl.textContent = mData.drlList.length;
+
+            renderMonthEventsTable();
+        }
+
+        // Lọc hiển thị bảng sự kiện theo Tab (Tất cả, CTXH, ĐRL)
+        function filterMonthEventsByCategory(cat) {
+            currentMonthTabFilter = cat || 'ALL';
+
+            // Cập nhật trạng thái active của các nút tab
+            const tabAll = document.getElementById('tabFilterAll');
+            const tabCtxh = document.getElementById('tabFilterCtxh');
+            const tabDrl = document.getElementById('tabFilterDrl');
+
+            if (tabAll) {
+                tabAll.className = (currentMonthTabFilter === 'ALL') ? 'btn btn-success fw-bold active' : 'btn btn-outline-success fw-bold';
+            }
+            if (tabCtxh) {
+                tabCtxh.className = (currentMonthTabFilter === 'CTXH') ? 'btn btn-danger fw-bold active' : 'btn btn-outline-danger fw-bold';
+            }
+            if (tabDrl) {
+                tabDrl.className = (currentMonthTabFilter === 'DRL') ? 'btn btn-primary fw-bold active' : 'btn btn-outline-primary fw-bold';
+            }
+
+            renderMonthEventsTable();
+        }
+
+        // Render bảng sự kiện có tách riêng Ngày CTXH và Điểm Rèn Luyện
+        function renderMonthEventsTable() {
             const tbody = document.getElementById('monthEventsTableBody');
-            if (!tbody) return;
+            if (!tbody || !currentMonthProcessedData) return;
 
-            if (mData.monthEvents.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-3 text-muted">Không có sự kiện nào trong tháng ${targetMonth}.</td></tr>`;
+            const mData = currentMonthProcessedData;
+            let displayList = [];
+
+            if (currentMonthTabFilter === 'CTXH') {
+                displayList = mData.ctxhList;
+            } else if (currentMonthTabFilter === 'DRL') {
+                displayList = mData.drlList;
+            } else {
+                displayList = mData.monthEvents;
+            }
+
+            if (displayList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted">Không có sự kiện nào phù hợp trong tháng ${mData.targetMonth}.</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = mData.monthEvents.map((a, idx) => {
+            let html = '';
+            let currentGroup = '';
+
+            displayList.forEach((a, idx) => {
                 const cleanTitle = typeof decodeTitle === 'function' ? decodeTitle(a.title || a.code || '') : (a.title || a.code || '');
-                const actStudents = mData.monthStudents.filter(r => typeof isSameActivity === 'function' ? isSameActivity(r.code, a.code) : String(r.code || '').trim().toUpperCase() === String(a.code || '').trim().toUpperCase());
-                const count = actStudents.length;
                 const timeStr = a.startTime ? a.startTime.replace(/T/, ' ') : '--';
 
-                return `
+                // Nếu xem Tất Cả, chèn tiêu đề ngăn cách từng nhóm
+                if (currentMonthTabFilter === 'ALL' && a.category !== currentGroup) {
+                    currentGroup = a.category;
+                    let groupHeaderClass = 'bg-light text-dark';
+                    let groupIcon = 'fa-calendar';
+                    let groupLabel = 'Sự Kiện';
+
+                    if (a.category === 'CTXH' || a.category === 'BOTH') {
+                        groupHeaderClass = 'bg-danger-subtle text-danger border-top border-danger-subtle';
+                        groupIcon = 'fa-flag';
+                        groupLabel = `🚩 NHÓM SỰ KIỆN CỘNG NGÀY CTXH (${mData.ctxhList.length} sự kiện - Đánh số CTXH-01..${mData.ctxhList.length})`;
+                    } else if (a.category === 'DRL') {
+                        groupHeaderClass = 'bg-primary-subtle text-primary border-top border-primary-subtle';
+                        groupIcon = 'fa-award';
+                        groupLabel = `🏅 NHÓM SỰ KIỆN CỘNG ĐIỂM RÈN LUYỆN (${mData.drlList.length} sự kiện - Đánh số ĐRL-01..${mData.drlList.length})`;
+                    } else {
+                        groupHeaderClass = 'bg-secondary-subtle text-secondary border-top';
+                        groupIcon = 'fa-tags';
+                        groupLabel = `📌 SỰ KIỆN CHƯA THIẾT LẬP / KHÁC (${mData.otherList.length} sự kiện)`;
+                    }
+
+                    html += `
+                    <tr class="${groupHeaderClass} fw-bold py-1">
+                        <td colspan="8" class="py-2 px-3">
+                            <i class="fa-solid ${groupIcon} me-1"></i>${groupLabel}
+                        </td>
+                    </tr>
+                    `;
+                }
+
+                // Huy hiệu mã STT trong tháng
+                let codeBadgeClass = 'bg-secondary-subtle text-secondary border';
+                if (a.category === 'CTXH') codeBadgeClass = 'bg-danger text-white';
+                else if (a.category === 'DRL') codeBadgeClass = 'bg-primary text-white';
+                else if (a.category === 'BOTH') codeBadgeClass = 'bg-warning text-dark';
+
+                // Tách cột Ngày CTXH
+                const ctxhBadge = (a.nctxh > 0)
+                    ? `<span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill fw-bold px-2 py-1">+${a.nctxh} ngày</span>`
+                    : `<span class="text-muted">--</span>`;
+
+                // Tách cột Điểm Rèn Luyện
+                const drlBadge = (a.drl > 0)
+                    ? `<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill fw-bold px-2 py-1">+${a.drl} đ</span>`
+                    : `<span class="text-muted">--</span>`;
+
+                html += `
                 <tr>
                     <td class="text-center text-muted fw-bold">${idx + 1}</td>
                     <td>
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace">${a.code || '--'}</span>
+                        <span class="badge ${codeBadgeClass} px-2 py-1 font-monospace fw-bold">${a.groupCode || ('#' + (idx + 1))}</span>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark border font-monospace" title="Mã sự kiện gốc">${a.code || '--'}</span>
                     </td>
                     <td class="fw-semibold text-dark">${cleanTitle}</td>
+                    <td class="text-center">${ctxhBadge}</td>
+                    <td class="text-center">${drlBadge}</td>
                     <td class="small text-secondary font-monospace">${timeStr}</td>
                     <td class="text-center">
-                        <span class="badge ${count > 0 ? 'bg-success text-white' : 'bg-light text-muted border'} rounded-pill px-2 py-1">${count} SV</span>
+                        <span class="badge ${a.studentCount > 0 ? 'bg-success text-white' : 'bg-light text-muted border'} rounded-pill px-2 py-1">${a.studentCount} SV</span>
                     </td>
                 </tr>
                 `;
-            }).join('');
+            });
+
+            tbody.innerHTML = html;
         }
 
-        // Tạo ma trận bảng tính danh sách sự kiện (SheetJS)
-        function prepareEventsSheetData(eventList, monthStudents) {
+        // Tạo Worksheet Danh Sách Sự Kiện có Tách Riêng Ngày CTXH và Điểm Rèn Luyện
+        function createFormattedMonthlyEventsWorksheet(eventList, monthStudents, sheetTitle) {
             const data = [
-                ["STT", "Mã Sự Kiện", "Tên Sự Kiện", "Quyền Lợi", "Thời Gian Bắt Đầu", "Thời Gian Kết Thúc", "Địa Điểm", "Bán Kính (m)", "Người Tạo", "Số SV Điểm Danh", "Nghi Vấn Gian Lận"]
+                ["STT Trong Tháng", "Mã STT Nhóm (Quay lại từ 1)", "Phân Loại", "Mã Sự Kiện Gốc", "Tên Sự Kiện", "Ngày CTXH (Ngày)", "Điểm Rèn Luyện (Điểm)", "Thời Gian Bắt Đầu", "Thời Gian Kết Thúc", "Địa Điểm", "Bán Kính (m)", "Người Tạo", "Số SV Điểm Danh", "Nghi Vấn Gian Lận"]
             ];
+
+            let sumCtxh = 0;
+            let sumDrl = 0;
+            let sumStudents = 0;
+            let sumFrauds = 0;
+
             (eventList || []).forEach((a, idx) => {
                 const cleanTitle = typeof decodeTitle === 'function' ? decodeTitle(a.title || a.code || '') : (a.title || a.code || '');
-                const actStudents = (monthStudents || []).filter(r => typeof isSameActivity === 'function' ? isSameActivity(r.code, a.code) : String(r.code || '').trim().toUpperCase() === String(a.code || '').trim().toUpperCase());
-                const studentCount = actStudents.length;
-                const fraudCount = actStudents.filter(r => !!(r.fraudFlag || (r.fraudNote && r.fraudNote.length > 0))).length;
+                const nctxhVal = a.nctxh || 0;
+                const drlVal = a.drl || 0;
+                const studentCount = a.studentCount !== undefined ? a.studentCount : 0;
+                const fraudCount = a.fraudCount !== undefined ? a.fraudCount : 0;
+
+                sumCtxh += nctxhVal;
+                sumDrl += drlVal;
+                sumStudents += studentCount;
+                sumFrauds += fraudCount;
 
                 data.push([
                     idx + 1,
+                    a.groupCode || (`#${idx + 1}`),
+                    a.categoryName || 'Khác',
                     a.code || '',
                     cleanTitle,
-                    a.benefit || '',
+                    nctxhVal,   // Lưu dưới dạng số thuần túy để Excel tính SUM được ngay
+                    drlVal,     // Lưu dưới dạng số thuần túy để Excel tính SUM được ngay
                     a.startTime ? a.startTime.replace(/T/, ' ') : '',
                     a.endTime ? a.endTime.replace(/T/, ' ') : '',
                     a.location || '',
                     a.radius ? (a.radius + 'm') : '',
                     a.createdBy || 'hongnhung',
                     studentCount,
-                    fraudCount > 0 ? (fraudCount + ' lượt nghi vấn') : '0'
+                    fraudCount > 0 ? (fraudCount + ' lượt') : '0'
                 ]);
             });
-            return data;
-        }
 
-        // Định dạng cột cho Sheet Sự Kiện
-        function createFormattedEventsWorksheet(eventList, monthStudents) {
-            const matrix = prepareEventsSheetData(eventList, monthStudents);
-            const ws = XLSX.utils.aoa_to_sheet(matrix);
-            if (matrix && matrix.length > 0) {
-                const minWidths = [8, 18, 32, 22, 20, 20, 24, 14, 16, 18, 18];
-                const colWidths = matrix[0].map((header, colIdx) => {
-                    let maxLen = header ? String(header).length : 10;
-                    for (let rowIdx = 1; rowIdx < matrix.length; rowIdx++) {
-                        const val = matrix[rowIdx][colIdx] !== null && matrix[rowIdx][colIdx] !== undefined ? String(matrix[rowIdx][colIdx]) : '';
-                        if (val.length > maxLen) maxLen = val.length;
-                    }
-                    const minW = minWidths[colIdx] || 15;
-                    return { wch: Math.min(Math.max(maxLen + 4, minW), 60) };
-                });
-                ws['!cols'] = colWidths;
-            }
+            // Thêm dòng TỔNG CỘNG ở cuối bảng sự kiện để người dùng xem ngay
+            data.push([
+                "TỔNG CỘNG",
+                `${eventList.length} sự kiện`,
+                "--",
+                "--",
+                "Tổng quyền lợi toàn bộ sự kiện trong tháng",
+                Math.round(sumCtxh * 10) / 10,
+                Math.round(sumDrl * 10) / 10,
+                "--",
+                "--",
+                "--",
+                "--",
+                "--",
+                sumStudents,
+                sumFrauds > 0 ? (sumFrauds + ' lượt') : '0'
+            ]);
+
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            const minWidths = [14, 18, 16, 18, 32, 18, 18, 20, 20, 24, 14, 16, 18, 18];
+            const colWidths = data[0].map((header, colIdx) => {
+                let maxLen = header ? String(header).length : 10;
+                for (let rowIdx = 1; rowIdx < data.length; rowIdx++) {
+                    const val = data[rowIdx][colIdx] !== null && data[rowIdx][colIdx] !== undefined ? String(data[rowIdx][colIdx]) : '';
+                    if (val.length > maxLen) maxLen = val.length;
+                }
+                const minW = minWidths[colIdx] || 15;
+                return { wch: Math.min(Math.max(maxLen + 4, minW), 60) };
+            });
+            ws['!cols'] = colWidths;
             return ws;
         }
 
-        // 1. XUẤT EXCEL CHO RIÊNG THÁNG ĐƯỢC CHỌN (Gồm Sheet Sự Kiện + Tất Cả SV + 4 Khoa)
+        // Tạo Worksheet Danh Sách Sinh Viên có Tách Riêng Ngày CTXH và Điểm Rèn Luyện
+        function createFormattedMonthlyStudentsWorksheet(studentList, actInfoMap) {
+            const data = [
+                ["STT", "Thời Gian Điểm Danh", "Mã STT Sự Kiện Tháng", "Phân Loại", "Mã Sự Kiện Gốc", "Tên Sự Kiện", "Ngày CTXH (Ngày)", "Điểm Rèn Luyện (Điểm)", "MSSV", "Họ và Tên", "Lớp", "Khoa", "Số Điện Thoại", "Email", "Khoảng Cách", "Thiết Bị", "Tọa Độ GPS", "IP Máy", "Cảnh Báo Gian Lận"]
+            ];
+
+            let sumNctxh = 0;
+            let sumDrl = 0;
+
+            (studentList || []).forEach((item, idx) => {
+                const act = actInfoMap ? actInfoMap[String(item.code || '').trim().toUpperCase()] : null;
+                const nctxhVal = act ? (act.nctxh || 0) : 0;
+                const drlVal = act ? (act.drl || 0) : 0;
+                const groupCode = act ? (act.groupCode || '--') : '--';
+                const catName = act ? (act.categoryName || '--') : '--';
+                const titleVal = typeof decodeTitle === 'function' ? decodeTitle(item.title || (act ? act.title : '') || item.code || '') : (item.title || item.code || '');
+                const fraudStatus = item.fraudNote || (item.fraudFlag ? 'Nghi vấn điểm danh hộ (Dùng chung thiết bị)' : 'Hợp lệ');
+
+                sumNctxh += nctxhVal;
+                sumDrl += drlVal;
+
+                data.push([
+                    idx + 1,
+                    item.timestamp || '',
+                    groupCode,
+                    catName,
+                    item.code || '',
+                    titleVal,
+                    nctxhVal,   // Số thực để dễ tính SUM
+                    drlVal,     // Số thực để dễ tính SUM
+                    item.studentCode || '',
+                    item.name || '',
+                    item.className || '',
+                    item.faculty || '',
+                    item.phoneNumber || '',
+                    item.email || '',
+                    item.distance || '',
+                    item.device || '',
+                    item.coords || '',
+                    item.ip || '',
+                    fraudStatus
+                ]);
+            });
+
+            // Thêm dòng TỔNG CỘNG ở cuối bảng sinh viên
+            data.push([
+                "TỔNG CỘNG",
+                `${studentList.length} lượt điểm danh`,
+                "--",
+                "--",
+                "--",
+                "Tổng quyền lợi sinh viên nhận được",
+                Math.round(sumNctxh * 10) / 10,
+                Math.round(sumDrl * 10) / 10,
+                "--",
+                "--",
+                "--",
+                "--",
+                "--",
+                "--",
+                "--",
+                "--",
+                "--",
+                "--",
+                "--"
+            ]);
+
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            const minWidths = [8, 22, 16, 16, 16, 26, 18, 18, 18, 25, 16, 26, 16, 32, 20, 20, 24, 18, 30];
+            const colWidths = data[0].map((header, colIdx) => {
+                let maxLen = header ? String(header).length : 10;
+                for (let rowIdx = 1; rowIdx < data.length; rowIdx++) {
+                    const val = data[rowIdx][colIdx] !== null && data[rowIdx][colIdx] !== undefined ? String(data[rowIdx][colIdx]) : '';
+                    if (val.length > maxLen) maxLen = val.length;
+                }
+                const minW = minWidths[colIdx] || 15;
+                return { wch: Math.min(Math.max(maxLen + 4, minW), 50) };
+            });
+            ws['!cols'] = colWidths;
+            return ws;
+        }
+
+        // 1. XUẤT 1 FILE EXCEL ĐẦY ĐỦ CHO THÁNG ĐƯỢC CHỌN (Gồm Sheet Sự Kiện CTXH, ĐRL, Tất cả SV & 4 Khoa)
         function exportSelectedMonthExcel() {
             if (typeof XLSX === 'undefined') {
                 alert("Đang nạp thư viện Excel... Vui lòng thử lại sau vài giây!");
@@ -7294,44 +7640,149 @@
 
             const wb = XLSX.utils.book_new();
 
-            // Sheet 1: Danh Sách Sự Kiện trong tháng
-            const wsEvents = createFormattedEventsWorksheet(mData.monthEvents, mData.monthStudents);
-            XLSX.utils.book_append_sheet(wb, wsEvents, "Danh Sách Sự Kiện");
+            // Sheet 1: Tất Cả Sự Kiện Trong Tháng (Sắp xếp CTXH 1..n, ĐRL 1..n)
+            const wsAllEvents = createFormattedMonthlyEventsWorksheet(mData.monthEvents, mData.monthStudents, "Tất Cả Sự Kiện");
+            XLSX.utils.book_append_sheet(wb, wsAllEvents, "Tất Cả Sự Kiện");
 
-            // Sheet 2: Tất Cả Sinh Viên trong tháng
-            const wsAllStudents = createFormattedWorksheet(mData.monthStudents);
+            // Sheet 2: Sự Kiện Ngày CTXH (STT 1..N quay lại từ 1)
+            if (mData.ctxhList.length > 0) {
+                const wsCtxhEvents = createFormattedMonthlyEventsWorksheet(mData.ctxhList, mData.monthStudents, "Sự Kiện Ngày CTXH");
+                XLSX.utils.book_append_sheet(wb, wsCtxhEvents, "Sự Kiện Ngày CTXH");
+            }
+
+            // Sheet 3: Sự Kiện Điểm Rèn Luyện (STT 1..N quay lại từ 1)
+            if (mData.drlList.length > 0) {
+                const wsDrlEvents = createFormattedMonthlyEventsWorksheet(mData.drlList, mData.monthStudents, "Sự Kiện Điểm Rèn Luyện");
+                XLSX.utils.book_append_sheet(wb, wsDrlEvents, "Sự Kiện Điểm Rèn Luyện");
+            }
+
+            // Sheet 4: Tất Cả Sinh Viên (Tách riêng 2 cột Ngày CTXH và Điểm Rèn Luyện)
+            const wsAllStudents = createFormattedMonthlyStudentsWorksheet(mData.monthStudents, mData.actInfoMap);
             XLSX.utils.book_append_sheet(wb, wsAllStudents, "Tất Cả Sinh Viên");
 
-            // Sheet 3: Khoa KT - Công Nghệ
-            const listKT = mData.monthStudents.filter(i => {
-                const f = String(i.faculty || '').toLowerCase();
-                return f.includes("kỹ thuật") || f.includes("công nghệ");
+            // Sheet 5-8: 4 Khoa
+            const faculties = [
+                { name: "Khoa KT - Công Nghệ", key: "kỹ thuật" },
+                { name: "Khoa Kinh Tế", key: "kinh tế" },
+                { name: "Khoa Xây Dựng", key: "xây dựng" },
+                { name: "Khoa Kiến Trúc", key: "kiến trúc" }
+            ];
+
+            faculties.forEach(f => {
+                const listFac = mData.monthStudents.filter(i => {
+                    const str = String(i.faculty || '').toLowerCase();
+                    return f.key === 'kỹ thuật' ? (str.includes('kỹ thuật') || str.includes('công nghệ')) : str.includes(f.key);
+                });
+                const wsFac = createFormattedMonthlyStudentsWorksheet(listFac, mData.actInfoMap);
+                XLSX.utils.book_append_sheet(wb, wsFac, f.name);
             });
-            const wsKT = createFormattedWorksheet(listKT);
-            XLSX.utils.book_append_sheet(wb, wsKT, "Khoa KT - Công Nghệ");
-
-            // Sheet 4: Khoa Kinh Tế
-            const listEcon = mData.monthStudents.filter(i => String(i.faculty || '').toLowerCase().includes("kinh tế"));
-            const wsEcon = createFormattedWorksheet(listEcon);
-            XLSX.utils.book_append_sheet(wb, wsEcon, "Khoa Kinh Tế");
-
-            // Sheet 5: Khoa Xây Dựng
-            const listBuild = mData.monthStudents.filter(i => String(i.faculty || '').toLowerCase().includes("xây dựng"));
-            const wsBuild = createFormattedWorksheet(listBuild);
-            XLSX.utils.book_append_sheet(wb, wsBuild, "Khoa Xây Dựng");
-
-            // Sheet 6: Khoa Kiến Trúc
-            const listArch = mData.monthStudents.filter(i => String(i.faculty || '').toLowerCase().includes("kiến trúc"));
-            const wsArch = createFormattedWorksheet(listArch);
-            XLSX.utils.book_append_sheet(wb, wsArch, "Khoa Kiến Trúc");
 
             const cleanMonthName = targetMonth.replace(/[\/\\:*?"<>|]/g, '_');
-            const fileName = `Bao_Cao_Su_Kien_Va_Sinh_Vien_Thang_${cleanMonthName}.xlsx`;
+            const fileName = `Bao_Cao_Thang_${cleanMonthName}_Su_Kien_Va_Sinh_Vien.xlsx`;
             XLSX.writeFile(wb, fileName);
         }
 
-        // 2. XUẤT 1 FILE TỔNG HỢP DUY NHẤT CHO TẤT CẢ CÁC THÁNG
-        // (Gồm 1 Sheet Sự Kiện Toàn Bộ + Từng Sheet SV theo từng tháng)
+        // 2. CHỈ XUẤT FILE SỰ KIỆN & SINH VIÊN NGÀY CTXH
+        function exportOnlyCtxhExcel() {
+            if (typeof XLSX === 'undefined') {
+                alert("Đang nạp thư viện Excel... Vui lòng thử lại sau vài giây!");
+                return;
+            }
+
+            const selectEl = document.getElementById('exportMonthSelect');
+            const targetMonth = selectEl ? selectEl.value : null;
+            if (!targetMonth) return;
+
+            const mData = getMonthData(targetMonth);
+            if (mData.ctxhList.length === 0) {
+                alert(`Tháng ${targetMonth} không có sự kiện nào cộng Ngày CTXH!`);
+                return;
+            }
+
+            const wb = XLSX.utils.book_new();
+
+            // Sheet 1: Danh Sách Sự Kiện Ngày CTXH
+            const wsEvents = createFormattedMonthlyEventsWorksheet(mData.ctxhList, mData.monthStudents, "Sự Kiện Ngày CTXH");
+            XLSX.utils.book_append_sheet(wb, wsEvents, "Sự Kiện Ngày CTXH");
+
+            // Sheet 2: Sinh viên tham gia các sự kiện Ngày CTXH
+            const ctxhCodes = new Set(mData.ctxhList.map(a => String(a.code).trim().toUpperCase()));
+            const ctxhStudents = mData.monthStudents.filter(r => ctxhCodes.has(String(r.code || '').trim().toUpperCase()));
+            const wsStudents = createFormattedMonthlyStudentsWorksheet(ctxhStudents, mData.actInfoMap);
+            XLSX.utils.book_append_sheet(wb, wsStudents, "Tất Cả SV (Ngày CTXH)");
+
+            // 4 Khoa
+            const faculties = [
+                { name: "Khoa KT - Công Nghệ", key: "kỹ thuật" },
+                { name: "Khoa Kinh Tế", key: "kinh tế" },
+                { name: "Khoa Xây Dựng", key: "xây dựng" },
+                { name: "Khoa Kiến Trúc", key: "kiến trúc" }
+            ];
+
+            faculties.forEach(f => {
+                const listFac = ctxhStudents.filter(i => {
+                    const str = String(i.faculty || '').toLowerCase();
+                    return f.key === 'kỹ thuật' ? (str.includes('kỹ thuật') || str.includes('công nghệ')) : str.includes(f.key);
+                });
+                const wsFac = createFormattedMonthlyStudentsWorksheet(listFac, mData.actInfoMap);
+                XLSX.utils.book_append_sheet(wb, wsFac, f.name);
+            });
+
+            const cleanMonthName = targetMonth.replace(/[\/\\:*?"<>|]/g, '_');
+            XLSX.writeFile(wb, `Bao_Cao_Ngay_CTXH_Thang_${cleanMonthName}.xlsx`);
+        }
+
+        // 3. CHỈ XUẤT FILE SỰ KIỆN & SINH VIÊN ĐIỂM RÈN LUYỆN
+        function exportOnlyDrlExcel() {
+            if (typeof XLSX === 'undefined') {
+                alert("Đang nạp thư viện Excel... Vui lòng thử lại sau vài giây!");
+                return;
+            }
+
+            const selectEl = document.getElementById('exportMonthSelect');
+            const targetMonth = selectEl ? selectEl.value : null;
+            if (!targetMonth) return;
+
+            const mData = getMonthData(targetMonth);
+            if (mData.drlList.length === 0) {
+                alert(`Tháng ${targetMonth} không có sự kiện nào cộng Điểm Rèn Luyện!`);
+                return;
+            }
+
+            const wb = XLSX.utils.book_new();
+
+            // Sheet 1: Danh Sách Sự Kiện Điểm Rèn Luyện
+            const wsEvents = createFormattedMonthlyEventsWorksheet(mData.drlList, mData.monthStudents, "Sự Kiện Điểm Rèn Luyện");
+            XLSX.utils.book_append_sheet(wb, wsEvents, "Sự Kiện Điểm Rèn Luyện");
+
+            // Sheet 2: Sinh viên tham gia các sự kiện Điểm Rèn Luyện
+            const drlCodes = new Set(mData.drlList.map(a => String(a.code).trim().toUpperCase()));
+            const drlStudents = mData.monthStudents.filter(r => drlCodes.has(String(r.code || '').trim().toUpperCase()));
+            const wsStudents = createFormattedMonthlyStudentsWorksheet(drlStudents, mData.actInfoMap);
+            XLSX.utils.book_append_sheet(wb, wsStudents, "Tất Cả SV (Điểm Rèn Luyện)");
+
+            // 4 Khoa
+            const faculties = [
+                { name: "Khoa KT - Công Nghệ", key: "kỹ thuật" },
+                { name: "Khoa Kinh Tế", key: "kinh tế" },
+                { name: "Khoa Xây Dựng", key: "xây dựng" },
+                { name: "Khoa Kiến Trúc", key: "kiến trúc" }
+            ];
+
+            faculties.forEach(f => {
+                const listFac = drlStudents.filter(i => {
+                    const str = String(i.faculty || '').toLowerCase();
+                    return f.key === 'kỹ thuật' ? (str.includes('kỹ thuật') || str.includes('công nghệ')) : str.includes(f.key);
+                });
+                const wsFac = createFormattedMonthlyStudentsWorksheet(listFac, mData.actInfoMap);
+                XLSX.utils.book_append_sheet(wb, wsFac, f.name);
+            });
+
+            const cleanMonthName = targetMonth.replace(/[\/\\:*?"<>|]/g, '_');
+            XLSX.writeFile(wb, `Bao_Cao_Diem_Ren_Luyen_Thang_${cleanMonthName}.xlsx`);
+        }
+
+        // 4. XUẤT 1 FILE TỔNG HỢP DUY NHẤT CHO TẤT CẢ CÁC THÁNG
         function exportAllMonthsCombinedExcel() {
             if (typeof XLSX === 'undefined') {
                 alert("Đang nạp thư viện Excel... Vui lòng thử lại sau vài giây!");
@@ -7349,27 +7800,35 @@
 
             const wb = XLSX.utils.book_new();
 
-            // Sheet 1: Tổng Hợp Toàn Bộ Sự Kiện (thêm cột Tháng)
+            // Sheet 1: Tổng Hợp Toàn Bộ Mọi Sự Kiện (thêm cột Tháng, tách riêng Ngày CTXH và Điểm Rèn Luyện)
             const eventsData = [
-                ["STT", "Tháng Diễn Ra", "Mã Sự Kiện", "Tên Sự Kiện", "Quyền Lợi", "Thời Gian Bắt Đầu", "Thời Gian Kết Thúc", "Địa Điểm", "Bán Kính (m)", "Người Tạo", "Tổng Số SV Điểm Danh", "Nghi Vấn"]
+                ["STT", "Tháng Diễn Ra", "Phân Loại", "Mã Sự Kiện Gốc", "Tên Sự Kiện", "Ngày CTXH (Ngày)", "Điểm Rèn Luyện (Điểm)", "Thời Gian Bắt Đầu", "Thời Gian Kết Thúc", "Địa Điểm", "Người Tạo", "Tổng Số SV Điểm Danh", "Nghi Vấn"]
             ];
+
             (acts || []).forEach((a, idx) => {
                 const cleanTitle = typeof decodeTitle === 'function' ? decodeTitle(a.title || a.code || '') : (a.title || a.code || '');
                 const m = parseRecordMonth(a.startTime, (a.createdAt || '') + ' ' + (a.code || '')) || 'Khác';
+                const bp = typeof parseBenefitPoints === 'function' ? parseBenefitPoints(a.benefit) : { nctxh: 0, drl: 0 };
                 const actStudents = allStudents.filter(r => typeof isSameActivity === 'function' ? isSameActivity(r.code, a.code) : String(r.code || '').trim().toUpperCase() === String(a.code || '').trim().toUpperCase());
                 const studentCount = actStudents.length;
                 const fraudCount = actStudents.filter(r => !!(r.fraudFlag || (r.fraudNote && r.fraudNote.length > 0))).length;
 
+                let catName = 'Khác';
+                if (bp.nctxh > 0 && bp.drl === 0) catName = 'Ngày CTXH';
+                else if (bp.drl > 0 && bp.nctxh === 0) catName = 'Điểm Rèn Luyện';
+                else if (bp.nctxh > 0 && bp.drl > 0) catName = 'Cả Hai';
+
                 eventsData.push([
                     idx + 1,
                     m,
+                    catName,
                     a.code || '',
                     cleanTitle,
-                    a.benefit || '',
+                    bp.nctxh,
+                    bp.drl,
                     a.startTime ? a.startTime.replace(/T/, ' ') : '',
                     a.endTime ? a.endTime.replace(/T/, ' ') : '',
                     a.location || '',
-                    a.radius ? (a.radius + 'm') : '',
                     a.createdBy || 'hongnhung',
                     studentCount,
                     fraudCount > 0 ? (fraudCount + ' nghi vấn') : '0'
@@ -7377,14 +7836,14 @@
             });
 
             const wsMasterEvents = XLSX.utils.aoa_to_sheet(eventsData);
-            const minWidths = [8, 16, 18, 32, 22, 20, 20, 24, 14, 16, 22, 18];
+            const minWidths = [8, 16, 16, 18, 32, 18, 18, 20, 20, 24, 16, 22, 18];
             wsMasterEvents['!cols'] = eventsData[0].map((h, i) => ({ wch: minWidths[i] || 18 }));
             XLSX.utils.book_append_sheet(wb, wsMasterEvents, "Tổng Hợp Mọi Sự Kiện");
 
-            // Từng Sheet Sinh Viên cho từng tháng (Tháng 11/2026, 10/2026, 09/2026...)
+            // Từng Sheet Sinh Viên cho từng tháng (có 2 cột điểm riêng biệt)
             monthList.forEach(m => {
                 const mData = getMonthData(m);
-                const wsMonthStudents = createFormattedWorksheet(mData.monthStudents);
+                const wsMonthStudents = createFormattedMonthlyStudentsWorksheet(mData.monthStudents, mData.actInfoMap);
                 const sheetName = `SV Tháng ${m.replace('/', '-')}`;
                 XLSX.utils.book_append_sheet(wb, wsMonthStudents, sheetName);
             });
@@ -7395,7 +7854,7 @@
             XLSX.writeFile(wb, fileName);
         }
 
-        // 3. TẢI RIÊNG TỪNG FILE EXCEL CHO MỖI THÁNG (Batch download)
+        // 5. TẢI RIÊNG TỪNG FILE EXCEL CHO MỖI THÁNG (Batch download)
         function exportAllMonthsSeparateFiles() {
             if (typeof XLSX === 'undefined') {
                 alert("Đang nạp thư viện Excel... Vui lòng thử lại sau vài giây!");
@@ -7416,33 +7875,24 @@
                     const mData = getMonthData(m);
                     const wb = XLSX.utils.book_new();
 
-                    const wsEvents = createFormattedEventsWorksheet(mData.monthEvents, mData.monthStudents);
-                    XLSX.utils.book_append_sheet(wb, wsEvents, "Danh Sách Sự Kiện");
+                    const wsEvents = createFormattedMonthlyEventsWorksheet(mData.monthEvents, mData.monthStudents, "Tất Cả Sự Kiện");
+                    XLSX.utils.book_append_sheet(wb, wsEvents, "Tất Cả Sự Kiện");
 
-                    const wsAll = createFormattedWorksheet(mData.monthStudents);
+                    if (mData.ctxhList.length > 0) {
+                        const wsCtxh = createFormattedMonthlyEventsWorksheet(mData.ctxhList, mData.monthStudents, "Sự Kiện Ngày CTXH");
+                        XLSX.utils.book_append_sheet(wb, wsCtxh, "Sự Kiện Ngày CTXH");
+                    }
+
+                    if (mData.drlList.length > 0) {
+                        const wsDrl = createFormattedMonthlyEventsWorksheet(mData.drlList, mData.monthStudents, "Sự Kiện Điểm Rèn Luyện");
+                        XLSX.utils.book_append_sheet(wb, wsDrl, "Sự Kiện Điểm Rèn Luyện");
+                    }
+
+                    const wsAll = createFormattedMonthlyStudentsWorksheet(mData.monthStudents, mData.actInfoMap);
                     XLSX.utils.book_append_sheet(wb, wsAll, "Tất Cả Sinh Viên");
 
-                    const listKT = mData.monthStudents.filter(i => {
-                        const f = String(i.faculty || '').toLowerCase();
-                        return f.includes("kỹ thuật") || f.includes("công nghệ");
-                    });
-                    const wsKT = createFormattedWorksheet(listKT);
-                    XLSX.utils.book_append_sheet(wb, wsKT, "Khoa KT - Công Nghệ");
-
-                    const listEcon = mData.monthStudents.filter(i => String(i.faculty || '').toLowerCase().includes("kinh tế"));
-                    const wsEcon = createFormattedWorksheet(listEcon);
-                    XLSX.utils.book_append_sheet(wb, wsEcon, "Khoa Kinh Tế");
-
-                    const listBuild = mData.monthStudents.filter(i => String(i.faculty || '').toLowerCase().includes("xây dựng"));
-                    const wsBuild = createFormattedWorksheet(listBuild);
-                    XLSX.utils.book_append_sheet(wb, wsBuild, "Khoa Xây Dựng");
-
-                    const listArch = mData.monthStudents.filter(i => String(i.faculty || '').toLowerCase().includes("kiến trúc"));
-                    const wsArch = createFormattedWorksheet(listArch);
-                    XLSX.utils.book_append_sheet(wb, wsArch, "Khoa Kiến Trúc");
-
                     const cleanMonth = m.replace(/[\/\\:*?"<>|]/g, '_');
-                    XLSX.writeFile(wb, `Bao_Cao_Su_Kien_Va_Sinh_Vien_Thang_${cleanMonth}.xlsx`);
+                    XLSX.writeFile(wb, `Bao_Cao_Thang_${cleanMonth}_Su_Kien_Va_Sinh_Vien.xlsx`);
                 }, idx * 600);
             });
         }
